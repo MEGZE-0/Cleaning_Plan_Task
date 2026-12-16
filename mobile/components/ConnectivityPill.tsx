@@ -1,0 +1,4 @@
+import { Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../hooks/ThemeContext';
+export function ConnectivityPill({ online, syncing, count }: { online: boolean; syncing: boolean; count: number }) { const { colors } = useTheme(); return <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 7, paddingHorizontal: 11, backgroundColor: colors.surfaceAlt, borderRadius: 999 }}><Ionicons name={syncing ? 'sync-outline' : online ? 'cloud-done-outline' : 'cloud-offline-outline'} size={15} color={syncing ? colors.primary : online ? colors.success : colors.warning} /><Text style={{ color: colors.text, fontSize: 12, fontWeight: '600' }}>{syncing ? 'Syncing' : online ? 'Online' : 'Offline'}{count > 0 ? ` · ${count} pending` : ''}</Text></View>; }

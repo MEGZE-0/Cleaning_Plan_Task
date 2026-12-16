@@ -1,0 +1,36 @@
+{
+  "name": "cleaning-plan-manager",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["backend", "dashboard", "mobile"],
+  "overrides": {
+    "minimatch": "^11.0.13",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-worklets": "0.13.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-worklets": "0.13.0"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present && npm run typecheck:seed",
+    "typecheck:seed": "tsc --noEmit -p tsconfig.seed.json",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspace=backend && npm run build --workspace=dashboard",
+    "dev:api": "npm run dev --workspace=backend",
+    "dev:dashboard": "npm run dev --workspace=dashboard",
+    "dev:mobile": "npm run start --workspace=mobile",
+    "seed": "tsx scripts/seed.ts"
+  }
+}
