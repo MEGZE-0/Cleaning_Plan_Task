@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Cleaning Plan Manager",
+    "slug": "cleaning-plan-manager",
+    "scheme": "cleaningplan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      ["expo-camera", { "cameraPermission": "Allow Cleaning Plan Manager to scan room QR codes.", "barcodeScannerEnabled": true }],
+      ["expo-secure-store", { "configureAndroidBackup": true }],
+      ["expo-sqlite", { "useSQLCipher": true }],
+      ["expo-image-picker", { "photosPermission": "Select an optional cleaning proof image.", "cameraPermission": "Capture an optional cleaning proof image." }],
+      ["expo-notifications", { "color": "#0f766e" }]
+    ],
+    "experiments": { "typedRoutes": true },
+    "android": { "permissions": ["CAMERA", "INTERNET", "VIBRATE"], "package": "com.cleaningplan.manager" },
+    "ios": { "bundleIdentifier": "com.cleaningplan.manager", "supportsTablet": true },
+    "extra": { "router": { "origin": false } }
+  }
+}
