@@ -16,10 +16,13 @@ async function databaseKey(): Promise<string> {
 }
 export async function getDatabase(): Promise<SQLiteDatabase> {
   opening ??= (async () => {
-    const db = await SQLite.openDatabaseAsync('cleaning-plan.db');
     const key = await databaseKey();
-    await db.execAsync(`PRAGMA key = '${key}'; PRAGMA foreign_keys = ON;`);
-    await db.execAsync(`
+    const db = await SQLite.openDatabaseAsync('cleaning-plan.db');
+    try {
+      await db.execAsync(`PRAGMA key = '${key}'; PRAGMA foreign_keys = ON;`);
+      const cipher = await db.getFirstAsync<{ cipher_version: string }>('PRAGMA cipher_version');
+      if (!cipher?.cipher_version) throw new Error('Encrypted offline storage requires the SQLCipher Android or iOS build.');
+      await db.execAsync(`
       CREATE TABLE IF NOT EXISTS cached_rooms (
         owner_id TEXT NOT NULL, room_id TEXT NOT NULL, name TEXT NOT NULL, floor TEXT NOT NULL, qr_token TEXT NOT NULL,
         schedule_id TEXT NOT NULL, occurrence_date TEXT NOT NULL, window_start TEXT NOT NULL, window_end TEXT NOT NULL,
@@ -34,9 +37,13 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
         created_at INTEGER NOT NULL
       );
       CREATE INDEX IF NOT EXISTS pending_scans_owner_status_idx ON pending_scans(owner_id, status, next_attempt_at);
-    `);
-    await db.runAsync("UPDATE pending_scans SET status = 'retry', last_error = 'Recovered after app restart' WHERE status = 'syncing'");
-    return db;
+      `);
+      await db.runAsync("UPDATE pending_scans SET status = 'retry', last_error = 'Recovered after app restart' WHERE status = 'syncing'");
+      return db;
+    } catch (error) {
+      await db.closeAsync().catch(() => undefined);
+      throw error;
+    }
   })();
   try { return await opening; } catch (error) { opening = undefined; throw error; }
 }

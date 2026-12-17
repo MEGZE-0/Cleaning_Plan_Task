@@ -5,7 +5,7 @@ Source brief remains authoritative. Source implementation, automated tests, stat
 | Area | Required capability | Status |
 |---|---|---|
 | Foundation | Expo mobile / Fastify API / Vite dashboard, TypeScript, docs and env templates | TESTED — all workspace typechecks and local builds pass |
-| Authentication | Supabase Auth, secure session handling, staff/admin role checks, reset flow | IMPLEMENTED; mocked route boundaries tested; live Supabase Auth not verified |
+| Authentication | Supabase Auth, secure session handling, staff/admin role checks, JWT application-role claim, reset flow | IMPLEMENTED; mocked routes and SQL hook tested; live sign-in, claim issuance and recovery require a configured Supabase project |
 | Database | PostgreSQL migration, constraints, indexes, RLS, private evidence storage | PGlite runtime-tested for migration, seed, selected RLS/RPC flows with minimal Auth/Storage stubs; not applied to hosted Supabase |
 | Rooms/schedules | Room CRUD, random QR tokens, recurrence CRUD and employee assignment | IMPLEMENTED; services/recurrence unit tested; live RLS/database not verified |
 | Scans | Camera QR validation, staff authorization, idempotent transactional writes, audit event | IMPLEMENTED; API boundary mocked; scan RPC/transaction not live-tested |
@@ -18,7 +18,7 @@ Source brief remains authoritative. Source implementation, automated tests, stat
 | Realtime | Admin scan/proof refresh through Supabase Realtime with polling fallback | IMPLEMENTED; publication migration not applied, so live channel not verified |
 | Push | Notify assigned staff when schedule is overdue | IMPLEMENTED BONUS — staff opt-in/token transfer controls, Expo client, leased database queue, retry worker; live provider/device delivery unverified |
 | Seed/setup | Auth Admin-backed users, at least 10 rooms/schedules/history, docs | IMPLEMENTED; not run against a Supabase project |
-| Automated checks | Typechecks, workspace tests, backend/dashboard builds, Expo static exports | TESTED — 53 tests, all typechecks/builds/exports pass |
+| Automated checks | Typechecks, workspace tests, backend/dashboard builds, Expo static exports | TESTED — 54 tests, all typechecks/builds pass |
 | Submission | Walkthrough and Strength Showcase scripts; actual recordings | SCRIPTS IMPLEMENTED; VIDEOS NOT RECORDED |
 
 Status meanings: NOT STARTED, IN PROGRESS, IMPLEMENTED (source exists), TESTED (the stated local checks executed), VERIFIED (end-to-end against configured infrastructure), BLOCKED. Exact command results and boundaries are in `TEST_RESULTS.md`.

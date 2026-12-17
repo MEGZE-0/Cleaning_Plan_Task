@@ -42,9 +42,13 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
     const renewed = await validSession(true);
     if (renewed) return request<T>(path, init, authenticated, false, expectedUserId);
   }
-  const contentType = response.headers.get('content-type') ?? '';
-  const body = contentType.includes('application/json') ? await response.json().catch(() => null) as Partial<ApiErrorBody> | null : null;
-  if (!response.ok) throw new ApiError(body?.message ?? `Request failed with status ${response.status}.`, response.status, body?.error);
+  if (!response.ok) {
+    const contentType = response.headers.get('content-type') ?? '';
+    const body = contentType.includes('application/json')
+      ? await response.json().catch(() => null) as Partial<ApiErrorBody> | null
+      : null;
+    throw new ApiError(body?.message ?? `Request failed with status ${response.status}.`, response.status, body?.error);
+  }
   if (response.status === 204) return undefined as T;
   return await response.json() as T;
 }

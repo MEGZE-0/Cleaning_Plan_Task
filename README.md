@@ -1,6 +1,6 @@
 # Cleaning Plan Manager
 
-A TypeScript monorepo for a cleaning-operations system: native Expo employee app, Fastify REST API, Supabase/PostgreSQL data layer and a Vite administrator dashboard. This repository contains implementation source and reproducible setup instructions; a live Supabase project, physical-device validation, and the two required recordings still need to be supplied by the applicant where marked.
+A TypeScript monorepo for a cleaning-operations system: native Expo employee app, Fastify REST API, Supabase/PostgreSQL data layer and a Vite administrator dashboard. See the [hosted test results](TEST_RESULTS.md#hosted-acceptance) for live verification and the remaining acceptance work.
 
 > **Current verification status:** See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and [`TEST_RESULTS.md`](TEST_RESULTS.md). Do not interpret source code as a successful live Supabase integration.
 
@@ -36,17 +36,17 @@ The API uses a server-only Supabase service key for privileged operations and pe
 
 - Node.js 20+ (tested target: Node 22) and npm.
 - A Supabase project for real authentication, PostgreSQL, and private Storage.
-- Expo Go or a development build for camera and physical-device offline testing.
+- An Android test APK or a native development build for camera and SQLCipher offline testing.
 
 ## Quick start
 
 1. `npm install`
 2. Create a Supabase project. Copy `backend/.env.example` to `backend/.env`, `dashboard/.env.example` to `dashboard/.env`, and `mobile/.env.example` to `mobile/.env`; fill values locally. Never commit real keys.
 3. Apply `supabase/migrations` using Supabase CLI (`supabase link` then `supabase db push`) or the SQL editor, in filename order. Create/configure the private proof bucket as documented in the migration.
-4. Configure Auth email confirmation and password-reset redirect URLs for the dashboard/app. Ensure the API server's public address is reachable from a physical device.
+4. Enable the access token hook and configure Auth email confirmation and password-reset redirects as described in [Supabase configuration](supabase/README.md). Ensure the API is reachable from the test device.
 5. Start API: `npm run dev:api`.
 6. Start dashboard: `npm run dev:dashboard`.
-7. Start native app: `npm run dev:mobile` (scan the Expo QR with a device; use the computer's LAN IP for API URL, not `localhost`).
+7. Build and install the native app using the [mobile setup instructions](mobile/README.md). For LAN testing, use an API address reachable from the phone.
 
 Optional overdue push alerts require `EXPO_PUBLIC_EAS_PROJECT_ID`, APNs/FCM credentials in the EAS project, a staff opt-in from Profile, and `ENABLE_OVERDUE_NOTIFICATIONS=true` on the API after applying the migration. The worker stays disabled otherwise; see the backend and deployment READMEs.
 

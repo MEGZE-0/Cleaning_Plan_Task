@@ -10,7 +10,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null); const [loading, setLoading] = useState(true);
   const verifyProfile = useCallback(async () => {
     const result = await get<{ user: UserProfile }>('/auth/me');
-    if (!isAdministrator(result.user)) { await supabase.auth.signOut(); setProfile(null); throw new Error('This console is restricted to administrator accounts.'); }
+    if (!isAdministrator(result.user)) { await supabase.auth.signOut({ scope: 'local' }); setProfile(null); throw new Error('This console is restricted to administrator accounts.'); }
     setProfile(result.user); return result.user;
   }, []);
   useEffect(() => {

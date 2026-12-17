@@ -6,7 +6,6 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "plugins": [
       "expo-router",
       ["expo-camera", { "cameraPermission": "Allow Cleaning Plan Manager to scan room QR codes.", "barcodeScannerEnabled": true }],
@@ -18,6 +17,7 @@
     "experiments": { "typedRoutes": true },
     "android": { "permissions": ["CAMERA", "INTERNET", "VIBRATE"], "package": "com.cleaningplan.manager" },
     "ios": { "bundleIdentifier": "com.cleaningplan.manager", "supportsTablet": true },
-    "extra": { "router": { "origin": false } }
+    "owner": "megeze",
+    "extra": { "router": { "origin": false }, "eas": { "projectId": "58e13645-8f3e-4895-9dc9-e5024901c1d1" } }
   }
 }

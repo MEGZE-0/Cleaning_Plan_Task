@@ -19,6 +19,7 @@ function fakeClient(options: { role?: 'staff' | 'admin'; authError?: boolean; rp
     auth: {
       getUser: vi.fn(async () => options.authError ? { data: { user: null }, error: new Error('expired') } : { data: { user: { id: profile?.id } }, error: null }),
       signInWithPassword: vi.fn(async () => ({ data: { user: null, session: null }, error: new Error('invalid login') })),
+      refreshSession: vi.fn(async () => ({ data: { user: null, session: null }, error: new Error('expired') })),
     },
     from: vi.fn(() => makeQuery(profile)),
     rpc: vi.fn(options.rpc ?? (async () => ({ data: { status: 'created', scan: { id: 'ok' } }, error: null }))),
@@ -29,12 +30,19 @@ async function createTestApp(role?: 'staff' | 'admin', options: { authError?: bo
   const service = fakeClient({ ...(role ? { role } : {}), ...options });
   const anon = fakeClient();
   const app = await buildApp({ config: testConfig, supabase: service as never, supabaseAnon: anon as never });
-  return { app, service };
+  return { app, service, anon };
 }
 let currentApp: FastifyInstance | undefined;
 afterEach(async () => { await currentApp?.close(); currentApp = undefined; });
 
 describe('Fastify API boundary', () => {
+  it('forwards short opaque refresh tokens to Supabase for validation', async () => {
+    const { app, anon } = await createTestApp(); currentApp = app;
+    const token = 'opaque123456';
+    const response = await app.inject({ method: 'POST', url: '/auth/refresh', payload: { refresh_token: token } });
+    expect(response.statusCode).toBe(401);
+    expect(anon.auth.refreshSession).toHaveBeenCalledWith({ refresh_token: token });
+  });
   it('serves a liveness endpoint without credentials', async () => {
     const { app } = await createTestApp(); currentApp = app;
     const response = await app.inject({ method: 'GET', url: '/health' });

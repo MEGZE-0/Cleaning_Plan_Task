@@ -14,11 +14,12 @@ supabase link --project-ref YOUR_PROJECT_REF
 supabase db push
 ```
 
-Alternatively, run `migrations/202612160001_initial_schema.sql` in the SQL editor against a new project. The migration creates profiles/Auth trigger, rooms, versioned schedules, scans, serialized audit chain, service-only overdue notification queue/claim RPC, policies, and the private bucket. It assumes standard Supabase `auth`, `storage`, `anon`, `authenticated`, and `service_role` roles/schemas. Applying it through local PostgreSQL without Supabase Storage/Auth schema is not supported.
+Alternatively, run the SQL files in `supabase/migrations` in filename order in the SQL editor. The migrations create profiles and the Auth trigger, rooms, schedules, scans, the audit chain, the overdue notification queue, RLS policies, private Storage, and the access token hook. They require Supabase Auth and Storage schemas and roles.
 
 ## 3. Auth configuration
 
 - Enable email/password sign-in.
+- In Authentication → Hooks, enable the [Custom Access Token Hook](https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook) and select `public.add_application_role_to_token`. Sign in again to obtain a token with `user_role`. Live authorization checks use the current database profile.
 - Configure email confirmation and password policy (minimum 12 characters recommended).
 - Add dashboard and native deep-link redirect URLs to Auth's allowed redirect URL list, including `cleaningplan:///reset-password` for a development build.
 - Set `PASSWORD_RESET_REDIRECT_URL` on the backend to the registered app deep link. For web/admin password recovery, configure and test a separate approved redirect.

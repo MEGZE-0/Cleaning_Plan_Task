@@ -1,8 +1,38 @@
 # Test and verification results
 
+## Physical photo and secure viewer
+
+- On an Android phone, the staff account submitted a scan with an attached camera photo during an assigned window. The batch scan and photo upload returned HTTP 200, and the 200,220-byte JPEG was retrieved from the private Supabase bucket.
+- In Edge, the secure proof action opened the signed Storage URL in a separate tab with no opener and rendered the modal preview. The screenshot's earlier record used a one-pixel test PNG.
+- A separate phone scan outside its assigned window was rejected before photo upload. The confirmation flow now reports an immediate rejection or pending photo upload explicitly.
+
 Updated 2026-12-16 UTC. Only executed results are recorded below. Static/test success is not a live Supabase or device acceptance claim.
 
-## Local checks
+## Android APK acceptance
+
+- Built the ARM64 Android release APK with bundled JavaScript and test signing. APK Signature Scheme v2 verification passed, and the package contains the LAN API address and native SQLCipher.
+- Downloaded the APK over the LAN and verified that its SHA-256 matches the local file. Installed and cold-launched the APK on an Android 17 phone using ADB.
+- The first device run exposed a double read of successful API response bodies. Fixed the mobile API client, added a regression test, rebuilt and reinstalled, and verified real staff sign-in and the native QR scanner screen on the phone.
+- All workspace typechecks and 56 automated tests passed after the mobile API fix.
+
+## Hosted acceptance
+
+Tested against the dedicated Cleaning Plan Supabase project with both migrations and the access token hook enabled. The seed created 10 rooms, 10 schedules, 68 confirmed scans across seven days, two intentional missed occurrences, and working admin and staff accounts.
+
+- Hosted Auth passed admin and staff sign-in, role claims, token refresh, role enforcement, and direct data access policies. Recovery link redemption and sign-in after the QA password change passed. Delivery of the reset email to an inbox was outside this test.
+- A live staff assignment and QR token rotation passed. Scan sync, duplicate replay, staff history, private photo upload and signed download, proof queries, PDF/CSV exports, and audit verification passed. An authenticated administrator received a newly inserted scan over Supabase Realtime.
+- In Edge, staff were denied dashboard access and administrators could sign in, view KPIs, download both report formats, and verify the audit chain.
+- The repository checks passed with 55 tests, all typechecks, and the production backend/dashboard builds. The Android and iOS JavaScript exports were verified in the preceding local run.
+- Android camera, encrypted queue persistence in airplane mode, and reconnection on a physical phone remain pending. Hosted SMTP delivery and optional Expo push delivery remain pending. The required two submission recordings are still open.
+
+## Earlier local acceptance follow-up
+
+- `npm test` passed 54 tests. The new PGlite test confirms that the token hook issues the current profile role, preserves the built-in database role, and rejects direct authenticated calls.
+- `npm run typecheck`, `npm run build`, and both Expo JavaScript exports passed.
+- The compiled API returned HTTP 200 for `/health` and HTTP 401 for unauthenticated `/auth/me` in a loopback smoke test. `npm start --workspace=backend` resolved the production entry point and reached environment validation.
+- The local dashboard and Metro servers responded. Hosted sign-in, role claim issuance, and the Android camera/offline workflow remain pending.
+
+## Earlier local checks
 
 | Command / check | Result | Notes |
 |---|---|---|

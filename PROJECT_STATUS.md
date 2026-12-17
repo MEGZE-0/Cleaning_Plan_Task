@@ -6,9 +6,15 @@
 
 ## Summary
 
+The Android ARM64 APK has been built, signature-verified, downloaded over the LAN, installed on an Android 17 phone, and used for real staff sign-in and assigned rooms. The physical airplane-mode scan, restart, and reconnect demonstration is pending. See [Android APK acceptance](TEST_RESULTS.md#android-apk-acceptance).
+
+Hosted Supabase acceptance has since passed for seeded sign-in, role claims, session refresh, recovery token redemption, room and schedule management, scan synchronization, idempotency, private evidence, live reports, audit verification, and Realtime delivery. The dashboard passed a live Edge smoke test. The remaining submission work is the native Android camera and offline demonstration, email delivery verification, and the two videos. Live Expo Push delivery is optional. See [hosted test results](TEST_RESULTS.md#hosted-acceptance).
+
+The local acceptance follow-up fixed the production backend entry point, added loading skeletons for assigned rooms and dashboard views, and added a Supabase access token hook for the application role. All 54 automated tests, workspace typechecks, and web/API builds pass. The production command reaches environment validation. Hosted acceptance still requires configuring a test project, applying both migrations and enabling the hook.
+
 The repository contains the three-app cleaning-management implementation: Expo/React Native staff app, Fastify/TypeScript API, Supabase schema/seed and React/Vite administrator dashboard. The API includes an opt-in Expo Push worker for overdue room occurrences, backed by a durable database lease queue; the staff app exposes explicit notification opt-in from Profile. Local typechecks, PGlite database/RLS/RPC tests, the rest of the automated tests, API/web production builds and both Expo JavaScript exports pass. Hosted Supabase, push-provider delivery, native binaries, physical-device behavior and challenge videos remain unverified. The sandbox has no PostgreSQL/Supabase CLI/Docker or Java/Gradle/Xcode/Android SDK toolchain.
 
-## Milestones
+## Local implementation history
 
 | Milestone | Status | Verified evidence / boundary |
 |---|---|---|
@@ -30,7 +36,7 @@ The repository contains the three-app cleaning-management implementation: Expo/R
 - Transactional scan + append-only SHA-256 chain, serial chain writes, verification under a stable head lock, PDF/CSV export.
 - Opt-in overdue alerts: staff token enrollment and same-installation account transfer, Expo message batching, invalid-token pruning, exponential retry and database lease claims shared across API replicas. Worker is disabled until configured.
 
-## Remaining blockers / manual acceptance
+## Pre-hosted acceptance checklist
 
 1. Apply `supabase/migrations/202612160001_initial_schema.sql` to a disposable Supabase project and exercise RLS, Auth triggers, scan idempotency/concurrency, private Storage, audit tamper detection, Realtime and notification-claim leases.
 2. Configure secrets locally using the `.env.example` templates, run the Auth-backed seed script against a **non-production** project, and complete dashboard/API integration testing.

@@ -25,7 +25,7 @@ export function LoginPage({ configured }: { configured: boolean }) {
       const apiUrl = ((import.meta.env.VITE_API_URL as string | undefined) || '/api').replace(/\/$/, '');
       const response = await fetch(`${apiUrl}/auth/me`, { headers: { Authorization: `Bearer ${session.access_token}` } });
       const body = await response.json().catch(() => null) as { user?: { role: string } } | null;
-      if (!response.ok || body?.user?.role !== 'admin') { await supabase.auth.signOut(); throw new Error('This account does not have administrator access.'); }
+      if (!response.ok || body?.user?.role !== 'admin') { await supabase.auth.signOut({ scope: 'local' }); throw new Error('This account does not have administrator access.'); }
       navigate((location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/', { replace: true });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The administrator sign-in could not be completed.');
