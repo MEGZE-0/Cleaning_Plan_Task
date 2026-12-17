@@ -1,5 +1,5 @@
 import { forwardRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, LoaderCircle, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { classNames } from '../utils/format';
 export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) { return <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div>{eyebrow && <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">{eyebrow}</p>}<h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 md:text-3xl">{title}</h1>{description && <p className="mt-1.5 max-w-3xl text-sm text-slate-500 dark:text-slate-400">{description}</p>}</div>{action && <div className="no-print">{action}</div>}</div>; }
 export function Button({ children, onClick, type = 'button', variant = 'primary', disabled, className = '', title }: { children: ReactNode; onClick?: () => void; type?: 'button' | 'submit'; variant?: 'primary' | 'secondary' | 'danger' | 'ghost'; disabled?: boolean; className?: string; title?: string }) {
@@ -8,8 +8,15 @@ export function Button({ children, onClick, type = 'button', variant = 'primary'
 }
 export function IconButton({ children, onClick, label, className = '' }: { children: ReactNode; onClick: () => void; label: string; className?: string }) { return <button aria-label={label} title={label} onClick={onClick} className={classNames('inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white', className)}>{children}</button>; }
 export function Card({ children, className = '' }: { children?: ReactNode; className?: string }) { return <section className={classNames('rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900', className)}>{children}</section>; }
-export function Loading({ label = 'Loading data…' }: { label?: string }) { return <div role="status" className="flex min-h-44 items-center justify-center gap-3 text-sm text-slate-500"><LoaderCircle className="h-5 w-5 animate-spin text-teal-700" />{label}</div>; }
-export function Skeleton({ className = '' }: { className?: string }) { return <div aria-hidden="true" className={classNames('animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800', className)} />; }
+export function Loading({ label = 'Loading data…' }: { label?: string }) {
+  return <div role="status" className="grid min-h-44 content-center gap-3 px-4 py-6">
+    <span className="sr-only">{label}</span>
+    <Skeleton className="h-4 w-1/3" />
+    <Skeleton className="h-8 w-full" />
+    <Skeleton className="h-8 w-4/5" />
+  </div>;
+}
+export function Skeleton({ className = '' }: { className?: string }) { return <div aria-hidden="true" className={classNames('rounded-lg bg-slate-200 motion-safe:animate-pulse dark:bg-slate-800', className)} />; }
 export function ErrorState({ message, retry }: { message: string; retry?: () => void }) { return <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"><div className="flex items-start gap-3"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" /><div className="flex-1"><p className="font-semibold">Something went wrong</p><p className="mt-1">{message}</p>{retry && <button onClick={retry} className="mt-3 font-semibold underline">Try again</button>}</div></div></div>; }
 export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) { return <div className="flex min-h-48 flex-col items-center justify-center px-6 text-center"><div className="mb-3 rounded-2xl bg-slate-100 p-3 text-slate-500 dark:bg-slate-800"><CheckCircle2 className="h-6 w-6" /></div><h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3><p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{description}</p>{action && <div className="mt-4">{action}</div>}</div>; }
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'success' | 'warning' | 'danger' | 'neutral' | 'teal' }) { const map = { success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300', warning: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300', danger: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300', neutral: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300', teal: 'bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300' }; return <span className={classNames('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold', map[tone])}>{children}</span>; }

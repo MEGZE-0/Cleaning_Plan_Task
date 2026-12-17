@@ -9,7 +9,7 @@ import { Card, ScrollScreen } from '../components/Screen';
 import { useAuth } from '../hooks/AuthContext';
 import { useTheme } from '../hooks/ThemeContext';
 import { useQueueSync } from '../hooks/useQueueSync';
-import { defaultChecklist, queueScan } from '../services/scans';
+import { defaultChecklist, pendingScans, queueScan } from '../services/scans';
 import type { ScanChecklist } from '../types';
 const checklistRows: Array<{ key: keyof ScanChecklist; label: string }> = [
   { key: 'floor_cleaned', label: 'Floor cleaned' }, { key: 'surfaces_cleaned', label: 'Surfaces cleaned' },
@@ -39,11 +39,23 @@ export default function ScanConfirmScreen() {
     if (!user || !token) { setError('Scan a valid assigned room QR code first.'); return; }
     setBusy(true); setError('');
     try {
-      await queueScan({ ownerId: user.id, qrToken: token, scannedAt: params.scannedAt && !Array.isArray(params.scannedAt) ? params.scannedAt : new Date().toISOString(), checklist, photoUri: photo });
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      await queue.refreshCount();
+      const scanId = await queueScan({ ownerId: user.id, qrToken: token, scannedAt: params.scannedAt && !Array.isArray(params.scannedAt) ? params.scannedAt : new Date().toISOString(), checklist, photoUri: photo });
+      await queue.refreshCount().catch(() => undefined);
       if (queue.online) { try { await queue.syncNow(); } catch { /* A saved scan remains queued for automatic retry. */ } }
-      Alert.alert('Cleaning recorded', queue.online ? 'Your scan is saved securely. Synchronization will continue in the background if needed.' : 'Your scan is saved securely on this device and will sync when connectivity returns.');
+      const queued = await pendingScans(user.id).catch(() => null);
+      const saved = queued?.find((item) => item.scan_id === scanId);
+      if (saved?.status === 'rejected') {
+        Alert.alert('Scan needs review', saved.last_error ?? 'The server could not confirm this scan.');
+      } else {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+        if (saved?.status === 'photo_pending') {
+          Alert.alert('Photo upload pending', 'The cleaning is confirmed. Your proof photo is saved on this device and will retry automatically.');
+        } else if (!queued || saved) {
+          Alert.alert('Scan saved on device', 'Your scan will sync automatically when connectivity is available.');
+        } else {
+          Alert.alert('Cleaning confirmed', photo ? 'Your cleaning and proof photo have synced.' : 'Your cleaning has synced.');
+        }
+      }
       router.replace('/(tabs)/history');
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'The scan could not be saved.'); }
     finally { setBusy(false); }

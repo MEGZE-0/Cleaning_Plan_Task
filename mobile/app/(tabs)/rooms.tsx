@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../hooks/AuthContext';
@@ -12,7 +12,7 @@ import { Card } from '../../components/Screen';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ConnectivityPill } from '../../components/ConnectivityPill';
 import { EmptyState } from '../../components/EmptyState';
-import { LoadingState } from '../../components/LoadingState';
+import { RoomListSkeleton } from '../../components/LoadingState';
 const filters: Array<{ id: 'all' | RoomStatus; label: string }> = [{ id: 'all', label: 'All' }, { id: 'due', label: 'Due' }, { id: 'done', label: 'Done' }, { id: 'overdue', label: 'Overdue' }];
 export default function RoomsScreen() {
   const { user } = useAuth(); const { colors } = useTheme(); const queue = useQueueSync();
@@ -32,7 +32,7 @@ export default function RoomsScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ionicons name="options-outline" size={16} color={colors.muted} /><FlatList horizontal showsHorizontalScrollIndicator={false} data={filters} keyExtractor={(item) => item.id} contentContainerStyle={{ gap: 7 }} renderItem={({ item }) => <Pressable onPress={() => setStatus(item.id)} style={{ backgroundColor: status === item.id ? colors.primary : colors.surface, borderColor: status === item.id ? colors.primary : colors.border, borderWidth: 1, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 12 }}><Text style={{ color: status === item.id ? '#fff' : colors.text, fontSize: 12, fontWeight: '700' }}>{item.label}</Text></Pressable>} /></View>
         <FlatList horizontal showsHorizontalScrollIndicator={false} data={floors} keyExtractor={(item) => item} contentContainerStyle={{ gap: 8 }} renderItem={({ item }) => <Pressable onPress={() => setFloor(item)} style={{ backgroundColor: floor === item ? colors.primarySoft : colors.surface, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 12 }}><Text style={{ color: floor === item ? colors.primary : colors.muted, fontSize: 12, fontWeight: '600' }}>{item}</Text></Pressable>} />
       </View>}
-      ListEmptyComponent={loading ? <LoadingState label="Loading assigned rooms…" /> : error ? <Card><Text style={{ color: colors.danger, lineHeight: 20 }}>{error}</Text><Pressable onPress={() => void fetchRooms()}><Text style={{ color: colors.primary, fontWeight: '700' }}>Retry</Text></Pressable></Card> : <EmptyState title={response?.rooms.length ? 'No matching rooms' : 'No rooms assigned today'} message={response?.rooms.length ? 'Try a different search or filter.' : 'Your administrator will assign rooms and schedules here. Pull down to refresh.'} />}
+      ListEmptyComponent={loading ? <RoomListSkeleton /> : error ? <Card><Text style={{ color: colors.danger, lineHeight: 20 }}>{error}</Text><Pressable onPress={() => void fetchRooms()}><Text style={{ color: colors.primary, fontWeight: '700' }}>Retry</Text></Pressable></Card> : <EmptyState title={response?.rooms.length ? 'No matching rooms' : 'No rooms assigned today'} message={response?.rooms.length ? 'Try a different search or filter.' : 'Your administrator will assign rooms and schedules here. Pull down to refresh.'} />}
       renderItem={({ item }: { item: AssignedRoom }) => <RoomCard room={item} />} />
   </View>;
 }

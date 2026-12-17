@@ -26,6 +26,14 @@ In Supabase Auth, enable the app deep link (for example `cleaningplan:///reset-p
 
 Bind the API to `0.0.0.0`; allow the device to reach the development computer's LAN address through the firewall. Do not use the browser preview URL from a native device unless it is publicly reachable and CORS is configured. The anon key is public; never put the service-role key in Expo config.
 
+For an Android APK that can start in airplane mode, generate Android sources with `npx expo prebuild --platform android`, then run `gradlew.bat :app:assembleRelease` from `mobile/android` on Windows with the Android SDK and JDK available. The APK is written to `app/build/outputs/apk/release/app-release.apk` and includes the JavaScript bundle. The generated project uses the Expo template's test signing key. Use a private signing key and HTTPS for distribution.
+
+For LAN testing, set `EXPO_PUBLIC_API_URL` before prebuilding and keep the phone on the same network as the API host. The Android config permits HTTP only for the configured private IPv4 address. Rebuild the APK if that address changes.
+
+On Windows, use a short workspace path and a short `GRADLE_USER_HOME` such as `C:\Gradle` to keep native dependency paths within Ninja's file path limit.
+
+For Android push, set `FIREBASE_ANDROID_CONFIG` to the local path of the Firebase Android app's `google-services.json` before prebuilding. The Firebase package must match `com.cleaningplan.manager`. Upload a separate FCM v1 service-account credential to Expo. Only the Android client configuration is used by the APK.
+
 ## Verification
 
 Run `npm run typecheck --workspace=mobile` and `npm run test --workspace=mobile`. Camera, SQLCipher, offline restart, and real Auth require a physical/emulated device and a configured Supabase project; see root `TEST_RESULTS.md` for actual results.

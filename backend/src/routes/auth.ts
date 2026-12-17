@@ -8,8 +8,9 @@ const emailSchema = z.string().email().max(254).transform((value) => value.trim(
 const registerSchema = z.object({ name: z.string().trim().min(1).max(120), email: emailSchema, password: z.string().min(12).max(128) }).strict();
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).strict();
 const forgotSchema = z.object({ email: emailSchema }).strict();
-const refreshSchema = z.object({ refresh_token: z.string().min(20).max(4096) }).strict();
-const completeResetSchema = z.object({ access_token: z.string().min(20).max(4096), refresh_token: z.string().min(20).max(4096), password: z.string().min(12).max(128) }).strict();
+const refreshTokenSchema = z.string().min(1).max(4096);
+const refreshSchema = z.object({ refresh_token: refreshTokenSchema }).strict();
+const completeResetSchema = z.object({ access_token: z.string().min(20).max(4096), refresh_token: refreshTokenSchema, password: z.string().min(12).max(128) }).strict();
 
 export async function authRoutes(app: FastifyInstance): Promise<void> {
   app.post('/auth/register', { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } }, async (request, reply) => {

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const database = new PGlite({ extensions: { pgcrypto } });
 const migrationUrl = new URL('../../supabase/migrations/202612160001_initial_schema.sql', import.meta.url);
+const roleMigrationUrl = new URL('../../supabase/migrations/202612160002_access_token_role.sql', import.meta.url);
 const seedUrl = new URL('../../supabase/seed.sql', import.meta.url);
 const seedRoomNames = [
   'Reception East', 'Meeting Suite A', 'Meeting Suite B', 'Open Office North', 'Open Office South',
@@ -87,6 +88,7 @@ describe('PostgreSQL migration and core RPC integration (PGlite)', () => {
       create role anon;
       create role authenticated;
       create role service_role bypassrls;
+      create role supabase_auth_admin;
       create schema auth;
       create schema storage;
       create table auth.users (
@@ -106,6 +108,7 @@ describe('PostgreSQL migration and core RPC integration (PGlite)', () => {
       );
     `);
     await database.exec(await readFile(migrationUrl, 'utf8'));
+    await database.exec(await readFile(roleMigrationUrl, 'utf8'));
     // Supabase grants schema/function usage for authenticated JWT clients by default.
     await database.exec('grant usage on schema public, auth to authenticated, anon; grant execute on function auth.uid() to authenticated, anon;');
   }, 120_000);
@@ -128,6 +131,31 @@ describe('PostgreSQL migration and core RPC integration (PGlite)', () => {
       [seedRoomNames],
     );
     expect(counts.rows[0]).toEqual({ rooms: 10, schedules: 10, revisions: 10 });
+  });
+
+  it('issues the trusted profile role without changing the Postgres role claim', async () => {
+    const staff = await createUser('hook-staff', 'staff', 'admin');
+    const admin = await createUser('hook-admin', 'admin');
+    const hook = 'select public.add_application_role_to_token($1::jsonb) -> \'claims\' as claims';
+    const event = (id: string) => JSON.stringify({
+      user_id: id,
+      claims: { role: 'authenticated', user_role: 'admin', sub: id },
+    });
+    await asAuthenticated(staff.id, async () => {
+      await expect(database.query(hook, [event(staff.id)])).rejects.toThrow(/permission denied/);
+    });
+    await database.exec('set role supabase_auth_admin');
+    try {
+      for (const [user, role] of [[staff, 'staff'], [admin, 'admin']] as const) {
+        const result = await database.query(hook, [event(user.id)]);
+        expect(result.rows).toEqual([{ claims: { role: 'authenticated', user_role: role, sub: user.id } }]);
+      }
+      const missing = randomUUID();
+      const result = await database.query(hook, [event(missing)]);
+      expect(result.rows).toEqual([{ claims: { role: 'authenticated', sub: missing } }]);
+    } finally {
+      await database.exec('reset role');
+    }
   });
 
   it('records idempotent scans, appends photo events, and verifies the audit hash chain', async () => {
