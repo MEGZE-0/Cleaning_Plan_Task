@@ -2,8 +2,6 @@
 
 A TypeScript monorepo for a cleaning-operations system: native Expo employee app, Fastify REST API, Supabase/PostgreSQL data layer and a Vite administrator dashboard. See the [hosted test results](TEST_RESULTS.md#hosted-acceptance) for live verification and the remaining acceptance work.
 
-> **Current verification status:** See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and [`TEST_RESULTS.md`](TEST_RESULTS.md). Do not interpret source code as a successful live Supabase integration.
-
 ## Repository map
 
 ```text
@@ -12,7 +10,7 @@ mobile/       Expo Router native app, camera scanner, persistent offline queue
 dashboard/    Vite/React admin console
 supabase/     SQL migrations, RLS and seed
 scripts/      setup and developer utilities
-docs/         architecture and video recording scripts
+docs/         architecture, security, and deployment guides
 ```
 
 ## Architecture
@@ -61,13 +59,13 @@ See `backend/README.md`, `dashboard/README.md`, and `mobile/README.md` for compl
 
 ## Scripts and API
 
-API route/request/error details: [`API_CONTRACT.md`](API_CONTRACT.md). Required migration overview and setup: `supabase/README.md`. Walkthrough and Strength Showcase recording instructions: `docs/WALKTHROUGH_VIDEO_SCRIPT.md` and `docs/STRENGTH_SHOWCASE_SCRIPT.md`. Upload links are intentionally blank until actual recordings exist.
+See the [API contract](API_CONTRACT.md) for routes, requests, and errors, and the [Supabase setup guide](supabase/README.md) for migrations and configuration.
 
 ## Quality checks
 
 Run `npm run typecheck`, `npm test`, and `npm run build` after installing dependencies. The root typecheck covers all three workspaces and the Auth-backed seed script; tests include a PGlite PostgreSQL-compatible migration/RLS/RPC harness with minimal Supabase Auth/Storage stubs. This is useful local database coverage, not a substitute for a hosted Supabase project. Actual results are recorded in `TEST_RESULTS.md`. Physical QR/offline testing and live Supabase verification cannot be inferred from a passing local build.
 
-## Submission recordings
+## Submission videos
 
-- Walkthrough video (MP4, 4–5 min): **Not recorded yet** — upload a genuine recording to Drive/Loom/WeTransfer and replace the placeholder link in your submission copy.
-- Strength Showcase video (MP4, 2–3 min): **Not recorded yet** — choose one specialization you can genuinely explain and replace the placeholder link.
+- **Full Walkthrough Video (4:58, MP4, required):** [Watch `Cleaning-Plan-Walkthrough.mp4` on Google Drive](https://drive.google.com/file/d/1S9lOJtFpWyNHi2J_aN0gVToPqn8FwtGp/view?usp=sharing)
+- **Strength Showcase Video (2:59, MP4, mandatory):** [Watch `Cleaning-Plan-Strength-Showcase.mp4` on Google Drive](https://drive.google.com/file/d/1J2qQMUpfQ7pMULdnvUQ0E8i7nDvwKLGu/view?usp=sharing)
